@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tulipe de je t'aime</title>
-<meta name="claude:search" content="Une tulipe et un croissant de lune en 3D faits de « je t'aime » écrits dans des dizaines de langues. Les mots s'envolent et se posent un à un le long des pétales, de la tige et des feuilles pendant qu'un compteur monte et qu'un petit éditeur de code tape les traductions. On peut faire tourner la fleur au doigt et relancer l'animation. Style creative coding de nuit, rose et vert sur fond bleu nuit.">
+<meta name="claude:search" content="Une lettre d'amour du Nouvel An apparaît paragraphe par paragraphe après l'animation. Une tulipe et un croissant de lune en 3D faits de « je t'aime » écrits dans des dizaines de langues. Les mots s'envolent et se posent un à un le long des pétales, de la tige et des feuilles pendant qu'un compteur monte et qu'un petit éditeur de code tape les traductions. On peut faire tourner la fleur au doigt et relancer l'animation. Style creative coding de nuit, rose et vert sur fond bleu nuit.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070a14;--ink:#f4e9ef;--dim:#8a8fa8;--pink:#ff6f9f;--panel:rgba(18,22,40,.85)}
@@ -39,11 +39,35 @@ pre b{font-weight:400;color:#ffb3cb}pre u{text-decoration:none;color:#6c7190}
     <div id="n">0</div>
     <div class="sub">« je t'aime » écrits</div>
   </div>
-  <button id="re" type="button">Rejouer</button>
+  <div style="display:flex;flex-direction:column;align-items:flex-end"><button id="re" type="button">Rejouer</button><button id="open" type="button">Lire la lettre 💌</button></div>
 </header>
+<style>
+#letter{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,7,15,.3);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:5}
+#letter.on{display:flex}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:rgba(14,17,32,.74);border:1px solid #3a2a40;border-radius:18px;padding:26px 24px 20px;box-shadow:0 0 60px rgba(255,94,149,.18)}
+.card p{font:17px/1.6 Fraunces,Georgia,serif;margin:0 0 14px;opacity:0;transform:translateY(8px);transition:opacity 1.2s,transform 1.2s}
+.card p.v{opacity:1;transform:none}
+.card .hi{font-size:22px;color:#ffb3cc}
+.card .end{font-size:24px;color:var(--pink);text-align:right}
+.card button{display:block;margin:10px auto 0}
+#open{display:none;margin-top:8px}
+</style>
+<section id="letter" aria-label="Lettre pour Camille"><div class="card" id="card">
+<p class="hi">Mon amour,</p>
+<p>2026 n'aura pas été l'année la plus facile de ma vie. J'ai douté de moi, de mes études, de mes rêves et de mon avenir. Pourtant, si on m'offrait la possibilité de recommencer cette année, je n'y changerais rien, parce qu'elle m'a mené jusqu'à toi.</p>
+<p>Je revivrais chacun de mes échecs et chacune de mes déceptions pour avoir la chance de retomber amoureux de toi.</p>
+<p>J'aime tes magnifiques yeux noisette, tes cheveux bruns aux reflets dorés, ton petit rire lorsque je te chatouille, ton humour et toutes ces petites choses qui font de toi la femme dont je suis amoureux.</p>
+<p>Parfois, je te regarde en silence et je me dis à quel point j'ai de la chance.</p>
+<p>Moi qui ai toujours rêvé de parcourir le monde et de vivre mille aventures, j'ai maintenant envie d'en partager avec toi. Des plus extraordinaires aux plus ordinaires.</p>
+<p>Tu es cette magnifique surprise que je n'avais pas prévue dans mon histoire.</p>
+<p>Bonne année, ma belle Camille. ❤️</p>
+<p>Dans une autre vie, dans un autre univers, j'espère que mes yeux finiraient toujours par croiser les tiens.</p>
+<p class="end">Je t'aime.</p>
+<button id="close" type="button">Revoir la tulipe</button>
+</div></section>
 <div id="wrap"><canvas id="c" aria-label="Tulipe et lune faites de mots"></canvas></div>
 <footer>
-  <h1>une tulipe faite de « je t'aime »<br>dans 48 langues</h1>
+  <h1>pour toi, Camille 🌷<br>une tulipe faite de « je t'aime »</h1>
   <pre id="code"></pre>
 </footer>
 <script>
@@ -108,6 +132,12 @@ for(const p of vis){const im=spr[p.k][p.l],h=hw*p.m*(p.fx?.75:1),w=im.width/im.h
  x.globalAlpha=p.al;x.setTransform(dpr*Math.cos(a),dpr*Math.sin(a),-dpr*Math.sin(a),dpr*Math.cos(a),p.X*dpr,p.Y*dpr);x.drawImage(im,-w/2,-h/2,w,h)}
 x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=1;
 nEl.textContent=shown.toLocaleString('fr-CA');typeCode(now);requestAnimationFrame(frame)}
+const lt=document.getElementById('letter'),ps=[...document.querySelectorAll('#card p')],ob=document.getElementById('open');let timers=[];
+const showLetter=()=>{timers.forEach(clearTimeout);timers=[];ps.forEach(p=>p.classList.remove('v'));lt.classList.add('on');ob.style.display='none';document.getElementById('card').scrollTop=0;ps.forEach((p,i)=>timers.push(setTimeout(()=>{p.classList.add('v');p.scrollIntoView({block:'nearest',behavior:'smooth'})},reduce?0:600+i*1800)))};
+const hideLetter=()=>{lt.classList.remove('on');ob.style.display='block'};
+document.getElementById('close').onclick=hideLetter;ob.onclick=showLetter;
+let lt0=setTimeout(showLetter,(DUR+2)*1000);
+document.getElementById('re').addEventListener('click',()=>{clearTimeout(lt0);hideLetter();ob.style.display='none';lt0=setTimeout(showLetter,(DUR+2)*1000)});
 requestAnimationFrame(frame);
 }
 </script>
