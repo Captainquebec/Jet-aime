@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tulipe de je t'aime</title>
+<meta name="claude:search" content="Une tulipe et un croissant de lune en 3D faits de « je t'aime » écrits dans des dizaines de langues. Les mots s'envolent et se posent un à un le long des pétales, de la tige et des feuilles pendant qu'un compteur monte et qu'un petit éditeur de code tape les traductions. On peut faire tourner la fleur au doigt et relancer l'animation. Style creative coding de nuit, rose et vert sur fond bleu nuit.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a14;--ink:#f4e9ef;--dim:#8a8fa8;--pink:#ff6f9f;--panel:rgba(18,22,40,.85)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.5 system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;background:radial-gradient(ellipse at 50% 45%,#161c38 0%,#070a14 70%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px 0}
+.win{display:flex;gap:6px;align-items:center;font:12px 'JetBrains Mono',monospace;color:var(--dim)}
+.win i{width:10px;height:10px;border-radius:50%}
+#n{font:600 clamp(30px,7vw,46px)/1.05 Fraunces,Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.sub{font:14px Fraunces,Georgia,serif;color:var(--dim)}
+button{background:var(--panel);color:var(--ink);border:1px solid #2a3050;border-radius:22px;padding:0 18px;height:44px;font:14px system-ui;cursor:pointer}
+button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+#wrap{flex:1;position:relative}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+footer{padding:0 16px 14px;width:min(460px,100%);margin:0 auto;text-align:center}
+footer h1{font:400 clamp(18px,4.4vw,24px)/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+pre{margin:0;text-align:left;background:var(--panel);border:1px solid #20263f;border-radius:10px;padding:8px 12px;font:12px/1.55 'JetBrains Mono',monospace;color:#c9cbe0;height:88px;overflow:hidden;white-space:pre}
+pre .t{color:var(--pink);font-size:11px;border-bottom:1px solid var(--pink)}
+pre b{font-weight:400;color:#ffb3cb}pre u{text-decoration:none;color:#6c7190}
+.cur{display:inline-block;width:7px;height:13px;background:#c9cbe0;vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+</style>
+<header>
+  <div>
+    <div class="win"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp;tulipe · canvas.js</div>
+    <div id="n">0</div>
+    <div class="sub">« je t'aime » écrits</div>
+  </div>
+  <button id="re" type="button">Rejouer</button>
+</header>
+<div id="wrap"><canvas id="c" aria-label="Tulipe et lune faites de mots"></canvas></div>
+<footer>
+  <h1>une tulipe faite de « je t'aime »<br>dans 48 langues</h1>
+  <pre id="code"></pre>
+</footer>
+<script>
+{
+const L=[["Français","je t'aime"],["Québécois","j't'aime"],["English","I love you"],["Español","te quiero"],["Português","eu te amo"],["Italiano","ti amo"],["Deutsch","ich liebe dich"],["Nederlands","ik hou van jou"],["Dansk","jeg elsker dig"],["Svenska","jag älskar dig"],["Norsk","jeg elsker deg"],["Íslenska","ég elska þig"],["Suomi","rakastan sinua"],["Eesti","ma armastan sind"],["Magyar","szeretlek"],["Latviešu","es tevi mīlu"],["Lietuvių","aš tave myliu"],["Polski","kocham cię"],["Čeština","miluji tě"],["Slovenčina","ľúbim ťa"],["Română","te iubesc"],["Русский","я тебя люблю"],["Українська","я тебе кохаю"],["Ελληνικά","σ' αγαπώ"],["Türkçe","seni seviyorum"],["العربية","أحبك"],["עברית","אני אוהב אותך"],["हिन्दी","मैं तुमसे प्यार करता हूँ"],["বাংলা","আমি তোমাকে ভালোবাসি"],["日本語","愛してる"],["한국어","사랑해"],["中文","我爱你"],["Tiếng Việt","anh yêu em"],["ไทย","ฉันรักคุณ"],["Indonesia","aku cinta kamu"],["Tagalog","mahal kita"],["Kiswahili","nakupenda"],["Gaeilge","tá grá agam duit"],["Cymraeg","rwy'n dy garu di"],["Català","t'estimo"],["Euskara","maite zaitut"],["Hawaiʻi","aloha au iā ʻoe"],["Esperanto","mi amas vin"],["Latina","te amo"],["Kreyòl","mwen renmen ou"],["Hrvatski","volim te"],["Shqip","të dua"],["Malti","inħobbok"]];
+const cv=document.getElementById('c'),x=cv.getContext('2d'),nEl=document.getElementById('n'),code=document.getElementById('code'),wrap=document.getElementById('wrap');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const small=Math.min(innerWidth,innerHeight)<600;
+// couleurs : 0 base pétale, 1 milieu, 2 pointe, 3 tige, 4 feuille, 5 lune
+const COL=['#d8326e','#ff5e95','#ffb3cc','#3fae5d','#6fd884','#fff0bf'];
+const spr=COL.map(c=>L.map(([,p])=>{const o=document.createElement('canvas'),g=o.getContext('2d'),f='600 30px system-ui,sans-serif';g.font=f;const w=Math.ceil(g.measureText(p).width)+4;o.width=w;o.height=38;g.font=f;g.fillStyle=c;g.textBaseline='middle';g.fillText(p,2,20);return o}));
+const R=Math.random,P=[];
+const add=(p,t,k,ord,fx)=>P.push({p,t,k,ord,fx,l:(R()*L.length)|0,s:[(R()-.5)*7,(R()-.5)*7,(R()-.5)*7]});
+const sc=small?.7:1;
+// pétales : 3 extérieurs + 3 intérieurs
+const petal=(u,v,a0,inner)=>{const r=(inner?.9:1)*(.1+.33*Math.sin(Math.PI*(.1+.75*u))),ha=(inner?.62:.78)*Math.pow(Math.sin(Math.PI*Math.min(u,.999)),.55)+.05*(1-u),ph=a0+v*ha,y=.05+u*(inner?.9:.98);return[r*Math.cos(ph),y,r*Math.sin(ph)]};
+for(let k=0;k<6;k++){const inner=k>2,a0=k*2.094+(inner?1.047:0),n=Math.round((inner?150:260)*sc);let c=0;
+  while(c<n){const u=R(),v=R()*2-1,a=petal(u,v,a0,inner),b=petal(Math.min(u+.01,1),v,a0,inner),w=Math.pow(Math.sin(Math.PI*u),.55)*(.1+.33*Math.sin(Math.PI*(.1+.75*u)));if(R()*.35>w)continue;
+  add(a,[b[0]-a[0],b[1]-a[1],b[2]-a[2]],u<.3?0:u<.75?1:2,2+u,0);c++}}
+// tige
+const stem=y=>[.06*Math.sin((y+1.4)*1.7),y,0];
+for(let i=0,n=Math.round(90*sc);i<n;i++){const y=-1.4+1.48*i/n,a=stem(y),b=stem(y+.01);add([a[0]+(R()-.5)*.03,a[1],a[2]+(R()-.5)*.03],[b[0]-a[0],b[1]-a[1],0],3,y*.3,0)}
+// feuilles
+for(const s of[-1,1]){const sp=u=>[s*(.04+.5*u-.05*u*u),-1.38+1.05*u-.15*u*u,.12*s*u];
+  for(let i=0,n=Math.round(150*sc);i<n;i++){const u=Math.pow(R(),.8),v=R()*2-1,a=sp(u),b=sp(u+.01),dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy),w=.16*Math.pow(Math.sin(Math.PI*Math.min(u,.999)),.7),tw=.35*u*s,nx=-dy/m*Math.cos(tw),ny=dx/m*Math.cos(tw),nz=Math.sin(tw);
+  add([a[0]+nx*v*w,a[1]+ny*v*w,a[2]+nz*v*w],[dx,dy,b[2]-a[2]],4,.6+u*.8,0)}}
+// lune (fixe à l'écran)
+for(let i=0,n=Math.round(140*sc);i<n;){const a=R()*2-1,b=R()*2-1;if(a*a+b*b>1||(a-.45)**2+(b+.15)**2<.72)continue;add([a,b,0],[-b,a,0],5,4+R(),1);i++}
+P.sort((p,q)=>p.ord-q.ord);
+const DUR=reduce?0:7;P.forEach((p,i)=>p.d=i/P.length*DUR+R()*.15);
+let W,H,S,dpr,rotY=0,rotX=-.18,vel=1,drag=null,t0=performance.now();
+const size=()=>{dpr=Math.min(devicePixelRatio||1,2);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);S=Math.min(H/2.75,W/1.8)};
+const ro=new ResizeObserver(size);ro.observe(wrap);size();
+const ST=Array.from({length:90},()=>[R(),R(),R()*1.3+.3,R()*6]);
+cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(drag===null)return;const dx=e.clientX-drag;rotY+=dx*.01;drag=e.clientX});
+const up=()=>{drag=null;cv.style.cursor='grab'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+document.getElementById('re').onclick=()=>{t0=performance.now();P.forEach(p=>p.s=[(R()-.5)*7,(R()-.5)*7,(R()-.5)*7]);lines=[];li=0;ci=0};
+const ease=t=>t<=0?0:t>=1?1:1-Math.pow(1-t,3);
+let lines=[],li=0,ci=0,last=0;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]),num=n=>String(n+1).padStart(2,' ');
+function typeCode(now){if(now-last<50)return;last=now;const[a,b]=L[li%L.length],full=`['${a}', '${b}'],`;if(++ci>full.length){lines.push([a,b]);if(lines.length>3)lines.shift();li++;ci=0}
+code.innerHTML='<span class="t">love.js</span>\n'+lines.map((l,i)=>`<u>${num(li-lines.length+i)}</u> ['${esc(l[0])}', <b>'${esc(l[1])}'</b>],`).join('\n')+`\n<u>${num(li)}</u> ${esc(full.slice(0,ci))}<span class="cur"></span>`}
+const vis=[];
+function frame(now){const t=(now-t0)/1000;if(drag===null){rotY*=.985}const ry=rotY+.55*Math.sin(now/2600);
+x.clearRect(0,0,W,H);
+for(const s of ST){x.globalAlpha=.2+.4*Math.sin(now/900+s[3])**2;x.fillStyle='#cfd6ff';x.fillRect(s[0]*W,s[1]*H,s[2],s[2])}
+const ox=W/2,oy=H/2-.18*S,cy=Math.sin(ry),sy=Math.cos(ry),cx=Math.sin(rotX),sx=Math.cos(rotX),F=4,sway=.03*Math.sin(now/1400);
+const MR=Math.min(W,H)*.1,mx=Math.min(W-MR*1.35,ox+S*1.05),my=MR*1.35;
+// halo doux derrière la fleur
+const g=x.createRadialGradient(ox,oy-.55*S,0,ox,oy-.55*S,S*.9);g.addColorStop(0,'rgba(255,94,149,.16)');g.addColorStop(1,'rgba(255,94,149,0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,W,H);
+const gm=x.createRadialGradient(mx,my,0,mx,my,MR*1.3);gm.addColorStop(0,'rgba(255,240,190,.12)');gm.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=gm;x.fillRect(0,0,W,H);
+const proj=(X,Y,Z)=>{X+=sway*(Y+1.4)*.5;const x1=X*sy-Z*cy,z1=X*cy+Z*sy,y1=Y*sx-z1*cx,z2=Y*cx+z1*sx,k=F/(F+z2);return[ox+x1*S*k,oy-y1*S*k,z2,k]};
+vis.length=0;let shown=0;
+for(const p of P){if(t<p.d)continue;shown++;const e=ease((t-p.d)/1.3),q=p.p,s=p.s;
+ if(p.fx){const tx=mx+q[0]*MR,ty=my-q[1]*MR,sxp=ox+s[0]*S*.4,syp=oy+s[1]*S*.4;p.X=sxp+(tx-sxp)*e;p.Y=syp+(ty-syp)*e;p.Z=-9;p.m=.85;p.a=Math.atan2(-p.t[1],p.t[0]);p.al=.9*e+.1;vis.push(p);continue}
+ const X=s[0]+(q[0]-s[0])*e,Y=s[1]+(q[1]-s[1])*e,Z=s[2]+(q[2]-s[2])*e,a=proj(X,Y,Z),b=proj(X+p.t[0]*e,Y+p.t[1]*e+.001,Z+p.t[2]*e);
+ p.X=a[0];p.Y=a[1];p.Z=a[2];p.m=a[3];p.a=Math.atan2(b[1]-a[1],b[0]-a[0]);p.al=Math.max(.3,Math.min(1,.8-a[2]*.9));vis.push(p)}
+vis.sort((a,b)=>b.Z-a.Z);
+const hw=.05*S*(small?1.05:1);
+for(const p of vis){const im=spr[p.k][p.l],h=hw*p.m*(p.fx?.75:1),w=im.width/im.height*h;let a=p.a;if(a>Math.PI/2)a-=Math.PI;else if(a<-Math.PI/2)a+=Math.PI;
+ x.globalAlpha=p.al;x.setTransform(dpr*Math.cos(a),dpr*Math.sin(a),-dpr*Math.sin(a),dpr*Math.cos(a),p.X*dpr,p.Y*dpr);x.drawImage(im,-w/2,-h/2,w,h)}
+x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=1;
+nEl.textContent=shown.toLocaleString('fr-CA');typeCode(now);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
